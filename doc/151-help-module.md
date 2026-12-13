@@ -138,7 +138,7 @@ rendered as React elements, never as HTML:
 
 - a blank line starts a new block; a paragraph's lines are joined;
 - every line starting `- ` is a bulleted list, `1. ` a numbered one; an
-  indented line continues the item above it (to wrap at 80 columns);
+  indented line continues the item above it;
 - `**bold**`;
 - `[label](help:<id>)` opens another entry in the panel;
 - `[label](/route)` links to a page of the app.

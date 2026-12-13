@@ -782,8 +782,8 @@ The bookkeeping is where it broke:
   again;
   - the counts table went stale inside the ticket;
   - squash-merging each round forced a merge-back commit every time.
-- **PROTO differs:** `.claude/skills/stale-and-insecure-review/SKILL.md`
-covers the review only. The report goes in the reply, and "outstanding
+- **PROTO differs:** the retired stale-and-insecure-review skill
+  covers the review only. The report goes in the reply, and "outstanding
 findings go in `tasks/todo.md`". The skill has no ids, no Status format,
 no Settled list and no rule for fix rounds.
 - **Recommend:** adapt. Add a "Triage and settling" section:
