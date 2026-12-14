@@ -51,7 +51,7 @@ What it did not change, on purpose:
 | `etc/loc-test.env` | `postgres` superuser password | must match the Postgres on `PGHOST`:`PGPORT`, which is the machine's, not this app's: every derived app on one machine carries the same one here |
 | `etc/loc-api-srv.env`, `etc/e2e-api-srv.env` | `JWT_SECRET`, `TOTP_ENCRYPTION_KEY` (32 bytes hex) | local-only, but make them yours |
 | `infra/*/etc/*-api.env` | `SERVERONLY` placeholders | stay placeholders in the repo; real values are generated on the host (`doc/320-prd-wbm-deploy.md`) |
-| `etc/.radley-house` | `HOUSE_API_URL`, `HOUSE_PROJECT_ID`, `BUILD_TOKEN`, `API_TOKEN` | the Radley House tracker, per app. **Delete the inherited file and write the new app's own**, or the app files its tickets into the template's project. Gitignored, so a `git clone` never carries it — but a *copy* of the directory does. No tracker until this exists (`.claude/skills/radley-house/SKILL.md`) |
+| `etc/.radley-house` | `HOUSE_API_URL`, `HOUSE_PROJECT_ID`, `BUILD_TOKEN`, `API_TOKEN` | the Radley House tracker, per app. **Delete the inherited file and write the new app's own**, or the app files its tickets into the template's project. Gitignored, so a `git clone` never carries it — but a *copy* of the directory does. No tracker until this exists (retired radley-house skill) |
 
 **A copy is not a clone.** `§1` clones, which leaves every gitignored
 file behind. When a new app is made by copying this directory instead —

@@ -9,12 +9,12 @@ laptop, then `infra/prd-wbm/bin/prd-stillthere-install` on the host. The
 host layout, the bundle and the ownership design are in
 `infra/README.md`; the database roles in `doc/340-db-host-setup.md`.
 
-**The host is shared with gsd-notes.** It already runs gsd's site, its
+**The host is shared with gsd.** It already runs gsd's site, its
 API on 8088, its Postgres database, certbot and (once gsd installs it)
 fail2ban with its `jail.local`. Nothing below removes or edits any of
 that: this app adds its own app root, user, group, database, API port
 (8090), two nginx site files, two certificates and one fail2ban jail
-file. The host was built by gsd-notes' doc/360.
+file. The host was built by gsd's doc/360.
 
 Who runs what: sudo on the host needs the staff member's password, so
 **every host block below is the staff member's**. An agent prepares,
@@ -43,7 +43,8 @@ and notes.
 
 ## First install
 
-The steps match `tasks/todo.md`, Host work. Each has its check; the
+Host-side steps are packaged as owner-run scripts under
+`infra/prd-wbm/ops/GSD-T<n>/`. Each step has its check; the
 rollback is the step undone, written where it is more than the obvious
 reverse.
 
@@ -52,7 +53,7 @@ reverse.
 Add two A records pointing at prd-wbm's public IPv4 (the address
 `gsd.diligentpursuits.com` already points at): `stillthere.teamtaggle.com`
 and `webhook.teamtaggle.com`. No AAAA records: the host's firewall
-rules for 80 and 443 are IPv4 only (gsd-notes doc/360). Then:
+rules for 80 and 443 are IPv4 only (gsd doc/360). Then:
 
 LAPTOP
 
@@ -139,7 +140,7 @@ Check:
   host, so gsd's old standalone hooks (stop nginx before a renewal) would
   make this app's webroot renewals fail, and without the deploy hook a
   renewed certificate is not picked up. If it still says `standalone`,
-  stop here and have gsd-notes doc/320, Certificates, "Optional: switch
+  stop here and have gsd doc/320, Certificates, "Optional: switch
   to webroot", done first.
 - The sites list shows gsd's site. It must not change in any step below
   except by the files this runbook adds.
@@ -481,7 +482,7 @@ add a contact and a device.
 
 Until this step the API writes texts to its log (`SMS_PROVIDER=log`).
 Live texts need the Telnyx account, number and toll-free verification
-(`tasks/todo.md`, Waiting on staff). Replies reach the API only through
+(tracked externally). Replies reach the API only through
 the SMS relay (SMS relay, below): install it first or alongside, with
 the same `TELNYX_PUBLIC_KEY`.
 
@@ -543,7 +544,7 @@ the other secrets).
 ### 18. fail2ban: this app's jail (optional)
 
 Needs fail2ban running (step 4: `pong`). Installing fail2ban, its
-`jail.local` and the sshd jail is gsd-notes' step (its doc/320,
+`jail.local` and the sshd jail is gsd's step (its doc/320,
 "Optional: fail2ban"), not this one. This adds one jail,
 `prd-stillthere`, over both sites' access logs, with its own filter
 (`/api/` and `POST /telnyx-inbound` ignored: their 4xx are the API
@@ -561,7 +562,7 @@ if [ "$(hostname -s)" = prd-wbm ] && [ "$(id -u)" = 0 ]; then
     sleep 2
     fail2ban-client status
     fail2ban-client status prd-stillthere
-  else echo "fail2ban is not running: gsd-notes doc/320, Optional: fail2ban, first. Nothing ran"; fi
+  else echo "fail2ban is not running: gsd doc/320, Optional: fail2ban, first. Nothing ran"; fi
 else echo "WRONG HOST OR NOT ROOT: nothing ran"; fi
 : '#===================================='
 ```
@@ -947,7 +948,8 @@ rotating `.prev` twice.
 - **A new required env key** ships with the release that needs it: add it
   to `/srv/prd-stillthere/etc/prd-stillthere-api.env` by hand first (a
   deploy never rewrites an env file), or the new API refuses to start
-  and the install rolls back. Record it in `tasks/todo.md`, Host work.
+  and the install rolls back. Package the host-side env update as an
+  owner-run script under `infra/prd-wbm/ops/GSD-T<n>/`.
 - **A changed host file** (a script, the unit, a site, the deploy env,
   the jail): steps 2, 3 and 5 for the commit, then for that one file a
   copy of the live one to `/root/`, a `diff` against the new one, its
@@ -1012,7 +1014,7 @@ else echo "WRONG HOST OR NOT ROOT: nothing ran"; fi
 : '#===================================='
 ```
 
-Then the `--check` block from step 14. gsd-notes rehearsed this restore
+Then the `--check` block from step 14. gsd rehearsed this restore
 (twice over the same database, the `--clean` case) on prd-wbm on
 2026-10-17; this app's restore has not been rehearsed yet.
 
@@ -1028,6 +1030,6 @@ set up for this; `certbot renew --dry-run` repeats it at any time.
 
 ## Backups
 
-Backups: not set up yet (gsd-notes doc/380 is the pattern). Until then
+Backups: not set up yet (gsd doc/380 is the pattern). Until then
 the only copies are the pre-migrate dumps in
 `/srv/prd-stillthere/backup/` on the host itself.
