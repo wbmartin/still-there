@@ -894,13 +894,13 @@ clears the history.
 covers exports and fixtures, but not names in notes, tasks, docs or
 commit messages, which is where GRC leaked them.
 - **Recommend:** adapt. Extend that bullet: "that includes the customer's
-people: `tasks/`, docs and commit messages refer to them by person id".
+people: tasks/, docs and commit messages refer to them by person id".
 Add the line to the review checklist (C018).
 - **Size:** S
 - **Decision:** \[ \] pull / \[ X\] adapt / \[ \] skip
 - **Status:** done 2026-10-05 on feature/grc-backport-c011-c025; "by
   person id or role", matching clause in `DERIVING.md` §2; review
-  checklist line aligned. No customer names found in `tasks/`, `doc/`
+  checklist line aligned. No customer names found in tasks/, `doc/`
   or the last 200 commit messages.
 
 ### C021 — `doc/905` lists every environment variable anything reads
@@ -946,7 +946,7 @@ ten-line script.
 omitted `infra/`, the runbooks and 6xx).
 - **PROTO differs:** It is clean of counts, personal paths and misordered
 paste blocks (B051, B075, B086, B090). The remaining gaps:
-  - the README tree omits `scripts/`, `tasks/` and `src/load-test/`;
+  - the README tree omits `scripts/`, tasks/ and `src/load-test/`;
   - the doc index omits `doc/003-schema-reference.sql`.
 - **Recommend:** pull. Three tree lines and one index row.
 - **Size:** S
