@@ -1,6 +1,6 @@
 # Database host setup — the roles and the database
 
-One-time, on the prd host (`prd-wbm`, shared with gsd-notes), as the
+One-time, on the prd host (`prd-wbm`, shared with a neighbour site, `doc/320-prd-wbm-deploy.md`), as the
 `postgres` superuser. Not a migration,
 not embedded, not run by `bin/510`. The SQL is one idempotent file,
 `infra/sql/stillthere-host-db.sql`, run from the install runbook (doc/320,
@@ -24,8 +24,8 @@ cannot change it — and the migrator's role must own all of it. The API's
 user cannot read the migrator's env file either. `REVOKE CONNECT ...
 FROM PUBLIC` keeps any other role on the cluster off the database.
 
-The cluster is shared with gsd-notes: `db_reader` and `db_writer` are
-cluster-wide and gsd's `gsd_app` is in them too, so the file keeps them
+The cluster is shared with the neighbour site: `db_reader` and
+`db_writer` are cluster-wide and its app role is in them too, so the file keeps them
 as they are and never drops them. What separates the two apps is
 `CONNECT`: only `stillthere_ddl` and `stillthere_app` may connect to
 `prd_stillthere_db`.

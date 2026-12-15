@@ -9,12 +9,14 @@ laptop, then `infra/prd-wbm/bin/prd-stillthere-install` on the host. The
 host layout, the bundle and the ownership design are in
 `infra/README.md`; the database roles in `doc/340-db-host-setup.md`.
 
-**The host is shared with gsd.** It already runs gsd's site, its
-API on 8088, its Postgres database, certbot and (once gsd installs it)
-fail2ban with its `jail.local`. Nothing below removes or edits any of
-that: this app adds its own app root, user, group, database, API port
-(8090), two nginx site files, two certificates and one fail2ban jail
-file. The host was built by gsd's doc/360.
+**The host is shared with a neighbour site** (today the owner's GSD
+app; its public URL is `NEIGHBOUR_SITE_URL` in `etc/prd-deploy.env`). The
+neighbour set the host up and already runs its site, its API on 8088,
+its Postgres database, certbot and (once installed) fail2ban with its
+`jail.local`. Nothing below removes or edits any of that: this app adds
+its own app root, user, group, database, API port (8090), two nginx site
+files, two certificates and one fail2ban jail file. Step 4 checks, on
+the host, everything this runbook needs the neighbour to have done.
 
 Who runs what: sudo on the host needs the staff member's password, so
 **every host block below is the staff member's**. An agent prepares,
@@ -51,9 +53,10 @@ reverse.
 ### 1. DNS (staff, at the DNS provider; then laptop)
 
 Add two A records pointing at prd-wbm's public IPv4 (the address
-`gsd.diligentpursuits.com` already points at): `stillthere.teamtaggle.com`
+the neighbour site already points at): `stillthere.teamtaggle.com`
 and `webhook.teamtaggle.com`. No AAAA records: the host's firewall
-rules for 80 and 443 are IPv4 only (gsd doc/360). Then:
+rules for 80 and 443 are IPv4 only (`ufw status` on the host lists
+80 and 443 without a `(v6)` line). Then:
 
 LAPTOP
 
@@ -62,7 +65,7 @@ LAPTOP
 if [ "$(hostname -s)" != prd-wbm ] && [ -x bin/600-deploy-prd ]; then
   dig +short A stillthere.teamtaggle.com
   dig +short A webhook.teamtaggle.com
-  dig +short A gsd.diligentpursuits.com
+  . etc/prd-deploy.env && dig +short A "$(echo "$NEIGHBOUR_SITE_URL" | cut -d/ -f3)"
 else echo "WRONG HOST: nothing ran"; fi
 : '#===================================='
 ```
@@ -133,16 +136,18 @@ Check:
 - Nothing on 8090; `/srv/prd-stillthere`, `svc-stillthere` and
   `stillthere-deploy` absent (`No such file`, `no such user`, nothing);
   the database count `0`; `/var/www/letsencrypt` exists.
-- **Certificates.** gsd's certificate must already renew by webroot:
-  `authenticator = webroot` for `gsd.diligentpursuits.com`, no `nginx`
-  hook under `pre/` or `post/`, and a `deploy/nginx` hook that reloads
+- **Certificates.** The neighbour's certificate must already renew by
+  webroot: every `authenticator` line says `webroot`, no `nginx` hook
+  under `pre/` or `post/`, and a `deploy/nginx` hook that reloads
   nginx. Hooks in those directories run for every certificate on the
-  host, so gsd's old standalone hooks (stop nginx before a renewal) would
-  make this app's webroot renewals fail, and without the deploy hook a
-  renewed certificate is not picked up. If it still says `standalone`,
-  stop here and have gsd doc/320, Certificates, "Optional: switch
-  to webroot", done first.
-- The sites list shows gsd's site. It must not change in any step below
+  host, so standalone hooks (stop nginx before a renewal) would make
+  this app's webroot renewals fail, and without the deploy hook a
+  renewed certificate is not picked up. If any says `standalone` or a
+  hook is wrong, stop here: the neighbour's owner switches it to webroot
+  from `/var/www/letsencrypt`, removes the nginx stop/start hooks and adds
+  a deploy hook running `systemctl reload nginx`, then this block runs
+  again.
+- The sites list shows the neighbour's site. It must not change in any step below
   except by the files this runbook adds.
 - `fail2ban-client ping` answers `pong` if fail2ban runs (step 18 needs
   it); an error means it is not installed yet, which blocks nothing else.
@@ -284,12 +289,12 @@ Rollback: step 8 again, then this step.
 
 `doc/340-db-host-setup.md`, Run it: one PRD-WBM block. It reads the
 passwords step 9 wrote and makes `stillthere_ddl`, `stillthere_app` and
-`prd_stillthere_db`; `db_reader` and `db_writer` already exist (gsd made
-them) and are kept. Check: the last row is `prd_stillthere_db |
+`prd_stillthere_db`; `db_reader` and `db_writer` already exist (the
+neighbour made them) and are kept. Check: the last row is `prd_stillthere_db |
 stillthere_ddl` with `CONNECT` for `stillthere_ddl` and
 `stillthere_app` only. Rollback (the database is still empty), as root:
 `sudo -u postgres psql -X -c 'DROP DATABASE prd_stillthere_db' -c 'DROP ROLE stillthere_app' -c 'DROP ROLE stillthere_ddl'`
-(never `db_reader` or `db_writer`: gsd's roles use them).
+(never `db_reader` or `db_writer`: the neighbour's roles use them).
 
 ### 11. The unit
 
@@ -317,8 +322,8 @@ The two real sites name certificate files that do not exist yet, so
 `nginx -t` would refuse them; a port-80-only bootstrap site
 (`acme_stillthere-bootstrap.conf`) answers the HTTP-01 challenge for
 both names from `/var/www/letsencrypt` while certbot issues one
-certificate per name, then goes. nginx keeps running throughout, so gsd
-never goes down (certbot's standalone mode would stop it).
+certificate per name, then goes. nginx keeps running throughout, so the
+neighbour never goes down (certbot's standalone mode would stop it).
 
 PRD-WBM
 
@@ -340,7 +345,7 @@ else echo "WRONG HOST OR NOT ROOT: nothing ran"; fi
 ```
 
 Check: both `certonly` runs say `Successfully received certificate`;
-`/etc/letsencrypt/live/` lists both names beside gsd's; both renewal
+`/etc/letsencrypt/live/` lists both names beside the neighbour's; both renewal
 files say `authenticator = webroot`; both dry runs succeed with nginx
 running. certbot's timer renews them from now on, and the deploy hook
 step 4 checked reloads nginx. A certbot failure still removes the
@@ -350,7 +355,7 @@ same for `webhook.teamtaggle.com`.
 
 ### 13. The two nginx sites
 
-Added beside gsd's site; `default` and gsd's file are not touched.
+Added beside the neighbour's site; `default` and its file are not touched.
 
 PRD-WBM
 
@@ -366,7 +371,6 @@ if [ "$(hostname -s)" = prd-wbm ] && [ "$(id -u)" = 0 ]; then
   curl -sS -o /dev/null -w 'webhook / %{http_code}\n' https://webhook.teamtaggle.com/
   curl -sS -o /dev/null -w 'webhook GET %{http_code}\n' https://webhook.teamtaggle.com/telnyx-inbound
   curl -sS -o /dev/null -w 'webhook POST %{http_code}\n' -X POST -d '{}' https://webhook.teamtaggle.com/telnyx-inbound
-  curl -sS -o /dev/null -w 'gsd %{http_code}\n' https://gsd.diligentpursuits.com/api/health
   nginx -T 2>/dev/null | grep -E 'client_max_body_size'
 else echo "WRONG HOST OR NOT ROOT: nothing ran"; fi
 : '#===================================='
@@ -376,8 +380,9 @@ Check: `nginx -t` says `test is successful`; the http call answers
 `301` to `https://stillthere.teamtaggle.com/`; `site 404 0` (no web
 bundle yet, and a verified certificate: `0`); `webhook / 404`;
 `webhook GET 405`; `webhook POST 502` (the SMS relay is not running yet);
-`gsd 200`; among the body caps, `20M` (this site) and `64k` (the
-webhook) beside gsd's own. If `nginx -t` fails, remove the two links
+among the body caps, `20M` (this site) and `64k` (the webhook) beside
+the neighbour's own; then the LAPTOP block "Neighbour still up" below
+step 16 prints `neighbour 200`. If `nginx -t` fails, remove the two links
 before anything else reloads nginx. Rollback:
 `rm /etc/nginx/sites-enabled/stillthere.teamtaggle.com /etc/nginx/sites-enabled/webhook.teamtaggle.com; nginx -t && systemctl reload nginx`.
 
@@ -467,15 +472,26 @@ if [ "$(hostname -s)" = prd-wbm ] && [ "$(id -u)" = 0 ]; then
   journalctl -u prd-stillthere-api --no-pager | grep WATCHDOG_MODE | tail -1
   systemd-analyze security prd-stillthere-api | tail -1
   ss -ltnp | grep -E ':(80|443|8088|8090|5432) '
-  curl -fsS https://gsd.diligentpursuits.com/api/health; echo
 else echo "WRONG HOST OR NOT ROOT: nothing ran"; fi
+: '#===================================='
+```
+
+Neighbour still up:
+
+LAPTOP
+
+```bash
+: '#===================================='
+if [ "$(hostname -s)" != prd-wbm ] && [ -x bin/600-deploy-prd ]; then
+  . etc/prd-deploy.env && curl -sS -o /dev/null -w 'neighbour %{http_code}\n' "$NEIGHBOUR_SITE_URL/api/health"
+else echo "WRONG HOST: nothing ran"; fi
 : '#===================================='
 ```
 
 Check: `{"data":{"status":"ok"}}`; `User=svc-stillthere`; the
 `WATCHDOG_MODE` line says `SMS_PROVIDER=log`; the security score is in
-the `OK` band or better; 8088 (gsd), 8090 and 5432 listen on loopback
-only; gsd's health still `ok`. In the browser, signed in as the admin:
+the `OK` band or better; 8088 (the neighbour), 8090 and 5432 listen on
+loopback only; the LAPTOP block prints `neighbour 200`. In the browser, signed in as the admin:
 add a contact and a device.
 
 ### 17. Telnyx: live texts and the inbound webhook (optional)
@@ -544,8 +560,8 @@ the other secrets).
 ### 18. fail2ban: this app's jail (optional)
 
 Needs fail2ban running (step 4: `pong`). Installing fail2ban, its
-`jail.local` and the sshd jail is gsd's step (its doc/320,
-"Optional: fail2ban"), not this one. This adds one jail,
+`jail.local` and the sshd jail is the neighbour's step, not this
+one: until `fail2ban-client ping` answers `pong`, skip this step. This adds one jail,
 `prd-stillthere`, over both sites' access logs, with its own filter
 (`/api/` and `POST /telnyx-inbound` ignored: their 4xx are the API
 answering real callers).
@@ -562,13 +578,13 @@ if [ "$(hostname -s)" = prd-wbm ] && [ "$(id -u)" = 0 ]; then
     sleep 2
     fail2ban-client status
     fail2ban-client status prd-stillthere
-  else echo "fail2ban is not running: gsd doc/320, Optional: fail2ban, first. Nothing ran"; fi
+  else echo "fail2ban is not running: the host's fail2ban comes first. Nothing ran"; fi
 else echo "WRONG HOST OR NOT ROOT: nothing ran"; fi
 : '#===================================='
 ```
 
 Check: `-t` reports the config OK; `status` lists `prd-stillthere`
-beside gsd's jails; the jail's file list names both access logs.
+beside the neighbour's jails; the jail's file list names both access logs.
 Rollback:
 `rm /etc/fail2ban/jail.d/prd-stillthere.conf /etc/fail2ban/filter.d/prd-stillthere-404.conf; fail2ban-client reload`.
 
@@ -1014,9 +1030,9 @@ else echo "WRONG HOST OR NOT ROOT: nothing ran"; fi
 : '#===================================='
 ```
 
-Then the `--check` block from step 14. gsd rehearsed this restore
-(twice over the same database, the `--clean` case) on prd-wbm on
-2026-10-17; this app's restore has not been rehearsed yet.
+Then the `--check` block from step 14. The neighbour rehearsed the same
+restore (twice over the same database, the `--clean` case) on prd-wbm
+on 2026-10-17; this app's restore has not been rehearsed yet.
 
 ## Certificates
 
@@ -1024,12 +1040,12 @@ One certificate per name (`stillthere.teamtaggle.com`,
 `webhook.teamtaggle.com`), both issued and renewed by webroot from
 `/var/www/letsencrypt`: each site's port-80 block serves
 `/.well-known/acme-challenge/` from there and redirects everything else
-to https. certbot's timer renews them with gsd's; the host-wide deploy
+to https. certbot's timer renews them with the neighbour's; the host-wide deploy
 hook reloads nginx after a renewal. Step 4 is the check that the host is
 set up for this; `certbot renew --dry-run` repeats it at any time.
 
 ## Backups
 
-Backups: not set up yet (gsd doc/380 is the pattern). Until then
+Backups: not set up yet (GSD-T1554: off-host, pull or append-only). Until then
 the only copies are the pre-migrate dumps in
 `/srv/prd-stillthere/backup/` on the host itself.

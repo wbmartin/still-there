@@ -5,7 +5,7 @@
 # it as root); certbot's own timer renews it by webroot (doc/320,
 # Certificates).
 #
-# prd-wbm is shared with gsd-notes: this file adds a site beside gsd's and
+# prd-wbm is shared with a neighbour site: this file adds a site beside its and
 # never touches it. The upstream name and the log files carry this app's
 # prefix so nothing collides in nginx's one http context.
 

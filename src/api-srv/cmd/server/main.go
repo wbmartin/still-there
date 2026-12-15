@@ -167,7 +167,7 @@ func main() {
 		userRepo,
 		issueRelayDownloader,
 	)
-	// Device monitoring (tasks/todo.md, Server)
+	// Device monitoring (doc/160-still-there-design.md, Server)
 	deviceHandler := handler.NewDeviceHandler(appServices, deviceRepository)
 	beaconHandler := handler.NewBeaconHandler(appServices, beaconRepository)
 	contactHandler := handler.NewContactHandler(
