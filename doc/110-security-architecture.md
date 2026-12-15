@@ -28,7 +28,7 @@ The one host, prd-wbm (`infra/README.md`, doc/320).
       | HTTPS 443 (HTTP 80 answers 301)
       v
     nginx (host)  -- serves web-pub/, proxies /api/ --
-      | HTTP, 127.0.0.1:8088, X-Forwarded-For appended
+      | HTTP, 127.0.0.1:8090, X-Forwarded-For appended
       v
     api-srv  (systemd unit, user svc-stillthere, sandboxed)
       | pgx, 127.0.0.1:5432, role stillthere_app (DML only)
@@ -160,7 +160,7 @@ test that shows it; the mechanics are in doc/105.
 | 3.1 | Compromised API process reaches the host | The unit (`infra/prd-wbm/etc/prd-stillthere-api.service`) runs as `svc-stillthere` with a read-only filesystem (`ProtectSystem=strict`, no write path), empty `CapabilityBoundingSet`, `SystemCallFilter=@system-service`, `MemoryDenyWriteExecute` and the rest of the kernel and namespace protections | met |
 | 3.2 | Secrets leak from the repo | Server env files are redacted copies (`SERVERONLY`, `example.com`); each secret is generated on its host; the API env file is `root:svc-stillthere 0640` | met |
 | 3.3 | Losing the TOTP key with the data | Every API env header says to keep `TOTP_ENCRYPTION_KEY` with every backup and restore the two together; any backup that carries `etc/` holds the key | met |
-| 3.4 | Backups destroyed or read from the primary | No backup job exists yet (gsd-notes' restic-to-B2 job, its doc/380, is the pattern to port). The install's pre-migrate `pg_dump` in `/srv/prd-stillthere/backup/` is on the same host, so it protects a bad migration, not the loss of the host. **Target: pull or append-only**, with a key the primary cannot use to delete its own copies | open |
+| 3.4 | Backups destroyed or read from the primary | No backup job exists yet (GSD-T1554). The install's pre-migrate `pg_dump` in `/srv/prd-stillthere/backup/` is on the same host, so it protects a bad migration, not the loss of the host. **Target: pull or append-only**, with a key the primary cannot use to delete its own copies | open |
 | 3.5 | Laptop credentials or test data reach a customer host | Nothing copies the laptop database to the host: it starts empty and the first admin is made by `stillthere-migrate bootstrap-admin <userName> <email>` (`src/api-srv/cmd/migrate/bootstrap_admin.go`), whose link `stillthere-migrate invite` reissues (the migrator's DDL credentials, so host root only; refuses tenant 2 and any login not `invited`; `src/api-srv/cmd/migrate/invite_test.go`). Fixtures are synthetic. A host's API cannot add exempt logins (`ALLOW_MFA_EXEMPT_VIA_API=false`, B097) | met |
 | 3.6 | Monitoring silenced by the host it watches | No monitors are in the repo. Off-host monitoring is an open item | open |
 | 3.7 | Scanning the web root | fail2ban jail `prd-stillthere` on nginx 4xx of this app's two sites, ignoring `/api/` and the Telnyx webhook so a user's 4xx never bans them (`infra/prd-wbm/etc/fail2ban-jail_prd-stillthere.conf`, doc/320 step 18; optional, so not yet installed) | partial |

@@ -17,8 +17,9 @@ app (`src/web-app`), and a shared inbound Telnyx SMS relay
 - `etc/` — environment files. `prd-deploy.env` drives the laptop half
   of the deploy, `bin/600-deploy-prd` (no inline defaults in the script).
 - `infra/prd-wbm/` — mirror of `/srv/prd-stillthere/{bin,etc}` on the one
-  host, `prd-wbm` (shared with gsd): the install and rollback scripts,
-  env files, unit, nginx sites, fail2ban jail. Scripts deploy verbatim
+  host, `prd-wbm` (shared with a neighbour site): the install and
+  rollback scripts, env files, unit, nginx sites, fail2ban jail. Scripts
+  deploy verbatim
   (no secrets, no per-host values); every value comes from `etc/*.env`,
   whose repo copies are redacted `SERVERONLY`. Names derive from the app
   root's basename (`bin/300-run-tests infra` checks the scripts and runs
@@ -110,7 +111,6 @@ Never commit tracker URLs, UUIDs, or tokens.
 (`doc/320-prd-wbm-deploy.md`); there is no `uat` branch or UAT host.
 `dev` is the integration branch, shared on `origin`. Feature branches
 are `feature/<slug>`, cut from `dev` and merged back into `dev` when
-their work is done. `dev` reaches `main` by a PR, opened only with staff
-approval after the full gate (`bin/300-run-tests all`) passes on `dev`;
-only staff advance `main`, and agents never merge into it without that
-approval.
+their work is done. `dev` reaches `main` by a PR, opened after the full
+gate (`bin/300-run-tests all`) passes on `dev`. Who approves and merges
+is the project's release strategy, not this file.

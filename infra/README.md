@@ -5,10 +5,10 @@ bundle, install it on the host with one sudo command. The laptop half is
 `bin/600-deploy-prd` (settings `etc/prd-deploy.env`); the host half is
 here. The first install, every later release and rollback are
 `doc/320-prd-wbm-deploy.md`; the database setup is
-`doc/340-db-host-setup.md`. The host itself was built for gsd-notes (its
-doc/360).
+`doc/340-db-host-setup.md`. The host itself was built by a neighbour
+site (`NEIGHBOUR_SITE_URL` in `etc/prd-deploy.env`).
 
-**The host is shared with gsd-notes**: its site, its API on 8088, its
+**The host is shared with the neighbour site**: its site, its API on 8088, its
 database, fail2ban with its `jail.local` and the sshd jail, and certbot.
 Everything here adds beside those and replaces nothing host-wide: this
 app's root `/srv/prd-stillthere`, user `svc-stillthere`, group

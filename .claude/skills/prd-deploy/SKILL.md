@@ -80,6 +80,6 @@ code cannot run on the new schema, the way back is the pre-migrate dump
 - The upload fails with "not writable by this login" until the staff
   login is in the deploy group (doc/320, first install).
 - Old bundles stay in `$APP_ROOT/incoming/`; the owner prunes them.
-- prd-wbm also runs gsd (its own site, API on 8088, database and
+- prd-wbm also runs a neighbour site (`NEIGHBOUR_SITE_URL`; its own site, API on 8088, database and
   fail2ban jail). Nothing in this procedure touches them; this app is
   `/srv/prd-stillthere`, port 8090.
