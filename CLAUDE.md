@@ -38,7 +38,7 @@ app (`src/web-app`), and a shared inbound Telnyx SMS relay
 - `doc/` — reference docs. Runbooks: `doc/320-prd-wbm-deploy.md` (first
   install, every release, rollback), `doc/340-db-host-setup.md`,
   `doc/350-repository-reset.md`, `doc/310-api-srv-cert-renewal.md`.
-  Accepted guideline exceptions: `doc/990-guideline-exception-register.md`.
+  Owner decisions and accepted exceptions: `doc/995-decision-log.md`.
 - `scripts/` — repo checks the gate calls: `check-doc-paths.sh` (every
   backticked repo path in a doc exists; `bin/300-run-tests docs`) and
   `check-prd-install.sh` (`bin/300-run-tests infra`).
@@ -51,7 +51,7 @@ The rules that bite on every change. Long form: `doc/900-database-guidelines.md`
 `doc/904-python-guidance.md` (pytest and scripts), and
 `doc/110-security-architecture.md` (trust boundaries and per-table isolation
 tests). Accepted exceptions to the `doc/` guidelines live only in
-`doc/990-guideline-exception-register.md`.
+`doc/995-decision-log.md`.
 
 - Security checks are called explicitly in each handler (JWT → rate limit →
   CSRF → authorization → `CheckAllChecksComplete`); exceptions are written in
