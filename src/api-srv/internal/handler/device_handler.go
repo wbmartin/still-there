@@ -15,12 +15,13 @@ import (
 	"stillthere-api/internal/security"
 )
 
-// Still There monitoring (tasks/todo.md, Server): the Pi base station in a
-// home is a device. An admin manages devices (GET /deviceList, POST / PUT /
-// DELETE /device) and issues a device's token (POST /deviceToken), shown
-// once and stored as its SHA-256. The Pi sends that token on every POST
-// /deviceCheckin, the one route here with no session: the token is the
-// credential, and it names the device and so the tenant.
+// Still There monitoring (doc/160-still-there-design.md, Server): the Pi
+// base station in a home is a device. An admin manages devices (GET
+// /deviceList, POST / PUT / DELETE /device) and issues a device's token
+// (POST /deviceToken), shown once and stored as its SHA-256. The Pi sends
+// that token on every POST /deviceCheckin, the one route here with no
+// session: the token is the credential, and it names the device and so
+// the tenant.
 
 // maxDeviceBodyBytes caps every signed-in device-monitoring write: device,
 // beacon, contact, alert and tenant-setting bodies are one short row.

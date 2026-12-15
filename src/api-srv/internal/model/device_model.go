@@ -7,8 +7,9 @@ import (
 	"time"
 )
 
-// Still There monitoring (migration 0008, tasks/todo.md Server): the Pi
-// base station in a home (device) and the BLE bands it watches (beacon).
+// Still There monitoring (migration 0008, doc/160-still-there-design.md,
+// Server): the Pi base station in a home (device) and the BLE bands it
+// watches (beacon).
 // The runtime columns (device.last_*, token_*, beacon.present / last_*)
 // are written by check-ins without touching update_ts and are read-only
 // through the CRUD routes. token_hash never leaves the repository.

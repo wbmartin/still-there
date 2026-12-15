@@ -548,12 +548,12 @@ more); GRC CLAUDE.md rule.
   - `infra/README.md` has the release checklist and the hash-checked file
   move (B082). It has no `hostname` line, no host-SQL variant, no config
   pre-check and no host-work rule.
-  - `tasks/todo.md` §0 mixes staff decisions with host env edits
+  - tasks/todo.md §0 mixes staff decisions with host env edits
   (`LOG_LEVEL`, `SERVER_BIND_ADDRESS`, `INVITE_TTL_HOURS`,
   `ALLOW_MFA_EXEMPT_VIA_API`) that have no check or rollback. A promote
   with any of them missing installs an API that refuses to start.
 - **Recommend:** adapt.
-  1. Add a `## Host work` section to `tasks/todo.md` (host, change,
+  1. Add a `## Host work` section to tasks/todo.md (host, change,
   command, check, rollback) and move the host steps out of §0.
   2. Add a CLAUDE.md Conventions bullet: a change that needs a hand step on
   a host adds a line there; agents never run or tick it.
@@ -566,7 +566,7 @@ more); GRC CLAUDE.md rule.
 - **Size:** S
 - **Decision:** \[ \] pull / \[X \] adapt / \[ \] skip
 - **Status:** done 2026-10-05 on feature/grc-backport-round-2. Host work
-in `tasks/todo.md` (H1-H12) gives each step a host, command, check and
+in tasks/todo.md (H1-H12) gives each step a host, command, check and
 rollback, plus the C003 e2e env-file step; the host-SQL block in
 `infra/README.md` splits backup and apply into two pastes, so a failed
 backup stops the paste rather than relying on a comment.
@@ -713,7 +713,7 @@ call".
   - `git check-ignore .claude/settings.local.json` matches nothing, so the
   file could be committed.
   - `.gitignore` line 2 (`examples`) matches nothing.
-  - `tasks/todo.md` carries an unexplained untracked
+  - tasks/todo.md carries an unexplained untracked
   `radley-uat-builder-token` that "appeared and vanished". Its name
   matches GRC's tracker builder-agent token file, so it was most likely
   written by the same tooling.
@@ -784,7 +784,7 @@ The bookkeeping is where it broke:
   - squash-merging each round forced a merge-back commit every time.
 - **PROTO differs:** the retired stale-and-insecure-review skill
   covers the review only. The report goes in the reply, and "outstanding
-findings go in `tasks/todo.md`". The skill has no ids, no Status format,
+findings go in tasks/todo.md". The skill has no ids, no Status format,
 no Settled list and no rule for fix rounds.
 - **Recommend:** adapt. Add a "Triage and settling" section:
   1. Each finding gets an id once (F001…) that is never renumbered;
@@ -802,7 +802,7 @@ no Settled list and no rule for fix rounds.
 - **Status:** done 2026-10-05 on feature/grc-backport-c011-c025; "staff"
   for the human who triages and checks; the Report section
   now numbers findings and gives an area × severity table, and
-  `tasks/todo.md` points at the review file instead of holding findings.
+  tasks/todo.md points at the review file instead of holding findings.
 
 ### C018 — Review skill: checklist lines from GRC's run
 
@@ -881,13 +881,13 @@ lines below.
 - **Size:** S
 - **Decision:** \[ \] pull / \[ X\] adapt / \[ \] skip
 - **Status:** done 2026-10-05 on feature/grc-backport-c011-c025. "Host
-  work" is the `tasks/todo.md` section name. Other skills have no
-  "Brandon"; CLAUDE.md, `tasks/todo.md`, doc/330 and an app_helper.go
+  work" is the tasks/todo.md section name. Other skills have no
+  "Brandon"; CLAUDE.md, tasks/todo.md, doc/330 and an app_helper.go
   comment did, and say "staff" too since (staff ruling: throughout).
 
 ### C020 — The customer's people by id, never by name
 
-- **GRC source:** RG0043 #116, #124: `tasks/todo.md` named four customer
+- **GRC source:** RG0043 #116, #124: tasks/todo.md named four customer
 employees. They were replaced by person ids; only a repository reset
 clears the history.
 - **PROTO differs:** The CLAUDE.md "Customer data never in git" bullet
